@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Parrot breeder</title>
+</head>
+
+<body>
+    <h1>🦜 ПОПУГАЙ-ЧЕКЛИСТ 🦜</h1>
+    <div class="sub">крылатый надзиратель твоих дел</div>
+    <div>
+        <div class="input-field-container">
+            <textarea id="input_field" class="minHeight"></textarea>
+        </div>
+        <div class="button-container">
+            <button id="button_run">Считай</button>
+        </div>
+        <div class="progress-area">
+            <div class="progress-bar" id="progress_fill">0%</div>
+        </div>
+        <div class="total">
+            <div><span>Всего попугаев: </span><span id="total">0</span></div>
+            <div><span>Попугаев прихлопнуто: </span><span id="selected">0</span></div>
+            <div><span>% прихлопнутых: </span><span id="percent_selected">0</span></div>
+            <div><span>Попугаев осталось: </span><span id="not_selected">0</span></div>
+            <div><span>% оставшихся: </span><span id="percent_not_selected">0</span></div>
+            <div id="message"></div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const inputField = document.getElementById('input_field')
+            const buttonRun = document.getElementById('button_run')
+            const progressFill = document.getElementById('progress_fill')
+            const totalView = document.getElementById('total')
+            const selectedView = document.getElementById('selected')
+            const percentSelectedView = document.getElementById('percent_selected')
+            const notSelectedView = document.getElementById('not_selected')
+            const percentNotSelectedView = document.getElementById('percent_not_selected')
+            const messageView = document.getElementById('message')
+            const emptyValueMessage = 'Полянка пуста, ай яй яй'
+            const emptyCheckedMessage = 'Нет попугаев, неплохо бы обзавестись'
+
+            function setMaxHightInputField() {
+                inputField.classList.remove('minHeight')
+                inputField.classList.add('maxHeight')
+            }
+
+            function setMinHightInputField() {
+                inputField.classList.remove('maxHeight')
+                inputField.classList.add('minHeight')
+            }
+
+            inputField.addEventListener('focus', setMaxHightInputField)
+
+            function getHumorMessage(percentSelected) {
+                const messages = {
+                    0: "❤️‍🔥 Волнистый братан верит в тебя ❤️‍🔥",
+                    5: "🐣 5%. Уровень попугая, который забыл, зачем прилетел на ветку. Очнись!",
+                    10: "🥚 10%. Волнистый попугайчик сделал бы больше... пока спал. Динозавр, жми!",
+                    15: "😴 15%. Твой энтузиазм как у какаду после анестезии. Давай, шевелись!",
+                    20: "🛌 20%. Выше только 'перенесу на завтра'. Попугаи грустят и клюют семечки.",
+                    25: "🧐 25%. Четверть! Попугаи отложили зеркальце. Не облажайся, лети дальше!",
+                    30: "🌙 30%. Уже не позорно, но до 'настоящего попугая' — как до Луны. Добавь газу!",
+                    35: "🤨 35%. Ара считает, ты мог бы и перья почистить быстрее. Не позорь стаю!",
+                    40: "👀 40%. Почти половина. Попугаи начинают верить. Но клювы молчат.",
+                    45: "🔥 45%. Желтохохлый какаду одобрительно кивает! Да ты разогнался!",
+                    50: "🎉 ПОЛОВИНА! Ты кандидат в почётные попугаи! КРЯ!",
+                    55: "🍿 55%. Попугаи раскупают билеты на твой парад. Не дай им сдать обратно!",
+                    60: "📢 60%. Громче чем стая корелл в 8 утра! Ори на список дел!",
+                    65: "💪 65%. Ещё немного — и ты научишься открывать клетку снаружи. Молодец!",
+                    70: "⚙️ 70%. Твой КПД выше чем у жако в линьку. Шевели клювом, чемпион!",
+                    75: "⭐ 75%. Три четверти! Попугаи смотрят только на тебя. ТЫ ЗВЕЗДА!",
+                    80: "🏆 80%. Абсолютный чемпион по разгрызанию чек-листа! Осталось добить хвост!",
+                    85: "🚀 85%. Ты быстрее попугая за ворованной печенькой! Остался бросок!",
+                    90: "👑 90%. Надпись 'Кто тут самый продуктивный?' будет на твоём насесте.",
+                    95: "🤯 95%. Попугаи встали лапками кверху. Ты их уничтожил эффективностью!",
+                    100: "🎉🎉🎉 ТЫ ГЛАВНЫЙ ПОПУГАЙ! 🎉🎉🎉\nМожешь гадить на чужие списки и орать 'КРУУУТО'!"
+                }
+
+                const messageKey = Math.floor(percentSelected / 5) * 5
+                return messages[messageKey]
+            }
+
+            function showMessage(message) {
+                messageView.innerText = message
+            }
+
+            function showMetrics(total, selected, notSelected, percentSelected, percentNotSelected) {
+                totalView.innerText = total
+                selectedView.innerText = selected
+                percentSelectedView.innerText = percentSelected
+                notSelectedView.innerText = notSelected
+                percentNotSelectedView.innerText = percentNotSelected
+                progressFill.style.width = `${Math.round(percentSelected)}%`
+                progressFill.innerText = `${percentSelected}%`
+            }
+
+            function run() {
+                setMinHightInputField()
+                const value = inputField.value
+
+                const valueLength = value.length
+
+                if (!valueLength) {
+                    showMessage(emptyValueMessage)
+                    return
+                }
+
+                let selected = 0
+                let notSelected = 0
+
+                for (let i = 0; i < valueLength; i += 1) {
+                    if (value[i] === '[' && value[i + 2] === ']') {
+                        if (value[i + 1] === 'x') {
+                            selected += 1
+                        }
+
+                        if (value[i + 1] === ' ') {
+                            notSelected += 1
+                        }
+                    }
+                }
+
+                if (!selected && !notSelected) {
+                    showMessage(emptyCheckedMessage)
+                }
+
+                const total = selected + notSelected
+                const percentSelected = selected * 100 / total || 0
+                const percentSelectedToFixed = Number(percentSelected.toFixed(2))
+                const percentNotSelected = notSelected * 100 / total || 0
+                const percentNotSelectedToFixed = Number(percentNotSelected.toFixed(2))
+
+                showMetrics(total, selected, notSelected, percentSelectedToFixed, percentNotSelectedToFixed)
+                showMessage(getHumorMessage(percentSelectedToFixed))
+            }
+
+            buttonRun.addEventListener('click', run)
+        })()
+    </script>
+</body>
+
+</html>
